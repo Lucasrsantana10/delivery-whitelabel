@@ -50,6 +50,72 @@
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { background-color: #f8fafc; }
+    </style>
+
+    <!-- Design System: componentes reutilizáveis (Tailwind @layer) -->
+    <style type="text/tailwindcss">
+        @layer components {
+            /* Botões */
+            .btn {
+                @apply inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+            }
+            .btn-primary {
+                @apply btn bg-primary text-white shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30;
+            }
+            .btn-secondary {
+                @apply btn border border-gray-200 text-gray-700 bg-white hover:bg-gray-50;
+            }
+            .btn-icon {
+                @apply inline-flex items-center justify-center rounded-full transition-all active:scale-95;
+            }
+            .btn-icon-primary {
+                @apply btn-icon bg-primary text-white shadow-sm hover:bg-primary/90 hover:shadow-md;
+            }
+
+            /* Superfícies */
+            .surface-card {
+                @apply bg-white rounded-2xl border border-gray-100 shadow-sm;
+            }
+            .surface-card-hover {
+                @apply surface-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200;
+            }
+            .surface-panel {
+                @apply bg-white rounded-3xl border border-gray-100 shadow-lg;
+            }
+
+            /* Formulários */
+            .input-field {
+                @apply w-full p-3 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition;
+            }
+
+            /* Badges / Pills */
+            .badge-glass {
+                @apply inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-white text-xs md:text-sm font-medium px-3 py-1 rounded-full border border-white/20;
+            }
+            .pill-nav {
+                @apply whitespace-nowrap px-5 py-2 rounded-full border border-gray-200 bg-white hover:border-primary hover:text-primary hover:shadow-sm transition-all font-medium text-sm text-gray-700;
+            }
+
+            /* Títulos de seção */
+            .section-title {
+                @apply flex items-center gap-2;
+            }
+            .section-title-bar {
+                @apply w-1.5 h-6 rounded-full bg-primary;
+            }
+            .section-icon {
+                @apply w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0;
+            }
+
+            /* Stepper de quantidade */
+            .qty-stepper {
+                @apply flex border border-gray-200 rounded-full overflow-hidden;
+            }
+            .qty-btn {
+                @apply w-8 h-8 flex items-center justify-center bg-gray-50 hover:bg-gray-100 text-gray-600 font-medium transition;
+            }
+        }
     </style>
 
     {% block extra_head %}{% endblock %}
@@ -62,27 +128,28 @@
     </audio>
 
     <!-- Header Fixo -->
-    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
         <nav class="container mx-auto px-4 h-16 flex items-center justify-between">
             <a href="/" class="flex items-center gap-3">
                 {% if tenant.brand_config.logo %}
-                    <img src="{{ tenant.brand_config.logo.url }}" alt="{{ tenant.name }}" class="h-8 w-auto">
+                    <img src="{{ tenant.brand_config.logo.url }}" alt="{{ tenant.name }}" class="h-9 w-auto rounded-lg">
                 {% else %}
-                    <div class="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white font-bold">
+                    <div class="h-9 w-9 rounded-xl bg-primary flex items-center justify-center text-white font-bold shadow-sm">
                         {{ tenant.name|default:"L"|slice:":1" }}
                     </div>
                 {% endif %}
+                <span class="hidden sm:block font-semibold text-gray-800 tracking-tight">{{ tenant.name|default:"" }}</span>
             </a>
 
             <div class="flex items-center gap-4">
-                <a href="{% url 'checkout:cart' %}" class="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full transition">
+                <a href="{% url 'checkout:cart' %}" class="btn-icon relative p-2.5 text-gray-600 hover:text-primary hover:bg-primary/5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
                     <span
                         data-cart-count
                         data-initial-count="{{ cart_count_global|default:0 }}"
-                        class="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white {% if not cart_count_global %}hidden{% endif %}">
+                        class="absolute -top-0.5 -right-0.5 bg-primary text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full border-2 border-white {% if not cart_count_global %}hidden{% endif %}">
                         {{ cart_count_global|default:0 }}
                     </span>
                 </a>
@@ -96,7 +163,7 @@
 
     <!-- Botão WhatsApp Flutuante -->
     <a href="https://wa.me/{{ tenant.whatsapp_number|default:'559999999999' }}" target="_blank"
-       class="whatsapp-float fixed bottom-4 right-4 z-50 bg-green-500 text-white p-3 rounded-full shadow-lg hover:bg-green-600 transition">
+       class="whatsapp-float fixed bottom-5 right-5 z-50 bg-green-500 text-white p-3.5 rounded-full shadow-lg hover:bg-green-600 hover:scale-105 active:scale-95 transition-all">
         <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
     </a>
 

@@ -12,78 +12,97 @@
     transition: transform .12s ease, box-shadow .12s ease;
   }
   .dropdown { position: relative; }
-  .dropdown-button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; padding: .5rem .75rem; border-radius: .5rem; border: 1px solid #e5e7eb; background: white; }
-  .dropdown-list { position: absolute; z-index: 60; top: calc(100% + 0.5rem); left: 0; right: 0; max-height: 260px; overflow-y: auto; background: white; border: 1px solid #e5e7eb; border-radius: .5rem; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-  .dropdown-item { padding: .5rem .75rem; cursor: pointer; display: flex; gap: .75rem; align-items: center; }
+  .dropdown-button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; padding: .625rem .9rem; border-radius: .75rem; border: 1px solid #e5e7eb; background: white; transition: border-color .15s ease, box-shadow .15s ease; }
+  .dropdown-button:hover { border-color: #d1d5db; }
+  .dropdown-list { position: absolute; z-index: 60; top: calc(100% + 0.5rem); left: 0; right: 0; max-height: 260px; overflow-y: auto; background: white; border: 1px solid #e5e7eb; border-radius: .75rem; box-shadow: 0 12px 28px rgba(15,23,42,0.10); }
+  .dropdown-item { padding: .6rem .9rem; cursor: pointer; display: flex; gap: .75rem; align-items: center; transition: background-color .1s ease; }
   .dropdown-item:hover { background: #f8fafc; }
-  .dropdown-item[aria-selected="true"] { background: rgba(249,115,22,0.08); border-left: 3px solid rgba(249,115,22,0.18); }
-  .dropdown-thumb { width: 44px; height: 44px; flex-shrink: 0; border-radius: .5rem; object-fit: cover; background: #fff; border: 1px solid #eee; }
-  .dropdown-search { width: 100%; padding: .5rem .75rem; border-bottom: 1px solid #eef2f7; outline: none; border-radius: .5rem .5rem 0 0; }
+  .dropdown-item[aria-selected="true"] { background: rgba(249,115,22,0.08); border-left: 3px solid rgba(249,115,22,0.35); }
+  .dropdown-thumb { width: 44px; height: 44px; flex-shrink: 0; border-radius: .625rem; object-fit: cover; background: #fff; border: 1px solid #eee; }
+  .dropdown-search { width: 100%; padding: .625rem .9rem; border-bottom: 1px solid #eef2f7; outline: none; border-radius: .75rem .75rem 0 0; }
   .dropdown-empty { padding: .75rem; color: #6b7280; text-align: center; font-size: 0.9rem; }
 
   /* Customizações */
   .customization-group { border-top: 1px solid #f3f4f6; padding-top: 1rem; }
   .customization-group:first-child { border-top: none; padding-top: 0; }
+
+  /* Category nav active state */
+  .category-pill { scroll-snap-align: start; }
 </style>
 {% endblock %}
 
 {% block content %}
 
 <!-- Banner -->
-<div class="relative h-32 md:h-40 bg-gray-200 overflow-hidden shadow-inner">
+<div class="relative h-44 md:h-72 bg-gray-200 overflow-hidden rounded-b-3xl shadow-md">
   {% if tenant.brand_config.banner %}
     <img src="{{ tenant.brand_config.banner.url }}" class="w-full h-full object-cover" alt="banner">
   {% else %}
-    <div class="w-full h-full bg-gradient-to-r from-primary via-primary/90 to-red-800 opacity-95"></div>
+    <div class="w-full h-full bg-gradient-to-br from-primary via-primary/90 to-secondary"></div>
   {% endif %}
-  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-4 md:p-5">
+  <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+  <div class="absolute inset-x-0 bottom-0 p-4 md:p-6">
     <div class="container mx-auto">
-      <h1 class="text-white text-xl md:text-3xl font-bold tracking-tight shadow-sm">{{ tenant.name }}</h1>
-      <div class="flex items-center gap-3 mt-1">
-        <p class="text-white/90 text-xs md:text-sm flex items-center gap-1.5 font-medium">
+      <h1 class="text-white text-2xl md:text-4xl font-bold tracking-tight drop-shadow-sm">{{ tenant.name }}</h1>
+      <div class="flex items-center gap-2 md:gap-3 mt-2 flex-wrap">
+        <span class="badge-glass">
           <span class="flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-green-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
           </span>
           Aberto agora
-        </p>
-        <span class="text-white/40">•</span>
-        <p class="text-white/90 text-xs md:text-sm font-medium">Entrega 30-45 min</p>
+        </span>
+        <span class="badge-glass">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Entrega 30-45 min
+        </span>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Categorias -->
-<div class="container mx-auto px-4 py-8">
-  <div class="flex gap-4 overflow-x-auto no-scrollbar pb-4 mb-8">
-    {% for category in categories %}
-    <a href="#cat-{{ category.id }}"
-       class="whitespace-nowrap px-6 py-2 rounded-full border border-gray-200 bg-white hover:border-primary hover:text-primary transition font-medium shadow-sm">
-      {{ category.name }}
-    </a>
-    {% endfor %}
+<div class="container mx-auto px-4">
+  <div class="sticky top-16 z-30 -mx-4 px-4 py-3 bg-gray-50/90 backdrop-blur-md border-b border-gray-100">
+    <div class="flex gap-2.5 overflow-x-auto no-scrollbar scroll-smooth">
+      {% for category in categories %}
+      <a href="#cat-{{ category.id }}"
+         class="category-pill pill-nav">
+        {{ category.name }}
+      </a>
+      {% endfor %}
+    </div>
   </div>
 
-  <div class="space-y-12">
+  <div class="space-y-12 py-8">
     {% for category in categories %}
 
       {% if category.name|lower == "pizza" or category.name|lower == "pizzas" %}
 
       <!-- Pizzas Inteiras -->
       <section id="pizzas-inteiras" class="mb-10">
-        <h2 class="text-2xl font-bold mb-4">Pizzas inteiras</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="section-title mb-5">
+          <span class="section-title-bar"></span>
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900">Pizzas inteiras</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {% for product in category.prefetched_products %}
-          <div class="product-card bg-white rounded-2xl border border-gray-100 shadow-sm flex overflow-hidden relative"
+          <div class="product-card group surface-card-hover overflow-hidden flex flex-col"
                data-product-id="{{ product.id }}"
                data-product-name="{{ product.name|escapejs }}"
                data-product-price="{{ product.price|stringformat:".2f" }}"
                data-product-image="{{ product.get_primary_image|default:'' }}">
+            {% if product.get_primary_image %}
+            <div class="h-40 w-full overflow-hidden bg-gray-50">
+              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="{{ product.name }}">
+            </div>
+            {% endif %}
             <div class="flex-grow p-4 flex flex-col">
               <h3 class="product-title font-semibold text-gray-800 mb-1 line-clamp-1">{{ product.name }}</h3>
-              <p class="text-gray-500 text-xs mb-3 line-clamp-2">{{ product.description }}</p>
-              <div class="flex items-center justify-between mt-auto">
+              <p class="text-gray-500 text-xs mb-3 line-clamp-2 flex-grow">{{ product.description }}</p>
+              <div class="flex items-center justify-between mt-auto pt-1">
                 <span class="product-price text-primary font-bold text-lg">R$ {{ product.price }}</span>
                 <button type="button"
                         data-action="add-to-cart"
@@ -92,19 +111,14 @@
                         data-product-price="{{ product.price|stringformat:".2f" }}"
                         data-product-image="{{ product.get_primary_image|default:'' }}"
                         data-requires-modal="true"
-                        class="bg-gray-50 hover:bg-primary/10 text-primary p-2 rounded-lg transition flex items-center justify-center"
+                        class="btn-icon-primary w-10 h-10"
                         aria-label="Adicionar {{ product.name }} ao carrinho">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                   </svg>
                 </button>
               </div>
             </div>
-            {% if product.get_primary_image %}
-            <div class="w-32 h-32 flex-shrink-0">
-              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover" alt="{{ product.name }}">
-            </div>
-            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -112,19 +126,27 @@
 
       <!-- Pizzas Meio a Meio -->
       <section id="pizzas-meio-a-meio" class="mb-12 mt-8">
-        <h2 class="text-2xl font-bold mb-4">Pizzas meio a meio</h2>
-        <p class="text-sm text-gray-600 mb-4">Escolha dois sabores — clique em "Montar" para começar.</p>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="section-title mb-1.5">
+          <span class="section-title-bar bg-amber-500"></span>
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900">Pizzas meio a meio</h2>
+        </div>
+        <p class="text-sm text-gray-500 mb-5 ml-3.5">Escolha dois sabores — clique em "Montar" para começar.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {% for product in category.prefetched_products %}
-          <div class="product-card bg-white rounded-2xl border border-gray-100 shadow-sm flex overflow-hidden relative"
+          <div class="product-card group surface-card-hover overflow-hidden flex flex-col"
                data-product-id="{{ product.id }}"
                data-product-name="{{ product.name|escapejs }}"
                data-product-price="{{ product.price|stringformat:".2f" }}"
                data-product-image="{{ product.get_primary_image|default:'' }}">
+            {% if product.get_primary_image %}
+            <div class="h-40 w-full overflow-hidden bg-gray-50">
+              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="{{ product.name }}">
+            </div>
+            {% endif %}
             <div class="flex-grow p-4 flex flex-col">
               <h3 class="product-title font-semibold text-gray-800 mb-1 line-clamp-1">{{ product.name }}</h3>
-              <p class="text-gray-500 text-xs mb-3 line-clamp-2">{{ product.description }}</p>
-              <div class="flex items-center justify-between mt-auto">
+              <p class="text-gray-500 text-xs mb-3 line-clamp-2 flex-grow">{{ product.description }}</p>
+              <div class="flex items-center justify-between mt-auto pt-1">
                 <span class="product-price text-primary font-bold text-lg">R$ {{ product.price }}</span>
                 <button type="button"
                         data-action="start-half-half"
@@ -132,20 +154,15 @@
                         data-product-name="{{ product.name|escapejs }}"
                         data-product-price="{{ product.price|stringformat:".2f" }}"
                         data-product-image="{{ product.get_primary_image|default:'' }}"
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 transition"
+                        class="btn rounded-full px-4 py-2 text-sm bg-amber-500 text-white shadow-sm hover:bg-amber-600 hover:shadow-md"
                         aria-label="Montar meio a meio com {{ product.name }}">
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v10l8 4"/>
                   </svg>
-                  <span class="hidden sm:inline">Montar</span>
+                  <span>Montar</span>
                 </button>
               </div>
             </div>
-            {% if product.get_primary_image %}
-            <div class="w-32 h-32 flex-shrink-0">
-              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover" alt="{{ product.name }}">
-            </div>
-            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -155,18 +172,26 @@
 
       <!-- Categoria padrão -->
       <section id="cat-{{ category.id }}">
-        <h2 class="text-xl font-bold mb-6">{{ category.name }}</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="section-title mb-5">
+          <span class="section-title-bar"></span>
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900">{{ category.name }}</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {% for product in category.prefetched_products %}
-          <div class="product-card bg-white rounded-2xl border border-gray-100 shadow-sm flex overflow-hidden relative"
+          <div class="product-card group surface-card-hover overflow-hidden flex flex-col"
                data-product-id="{{ product.id }}"
                data-product-name="{{ product.name|escapejs }}"
                data-product-price="{{ product.price|stringformat:".2f" }}"
                data-product-image="{{ product.get_primary_image|default:'' }}">
+            {% if product.get_primary_image %}
+            <div class="h-40 w-full overflow-hidden bg-gray-50">
+              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="{{ product.name }}">
+            </div>
+            {% endif %}
             <div class="flex-grow p-4 flex flex-col">
               <h3 class="product-title font-semibold text-gray-800 mb-1 line-clamp-1">{{ product.name }}</h3>
-              <p class="text-gray-500 text-xs mb-3 line-clamp-2">{{ product.description }}</p>
-              <div class="flex items-center justify-between mt-auto">
+              <p class="text-gray-500 text-xs mb-3 line-clamp-2 flex-grow">{{ product.description }}</p>
+              <div class="flex items-center justify-between mt-auto pt-1">
                 <span class="product-price text-primary font-bold text-lg">R$ {{ product.price }}</span>
                 <button type="button"
                         data-action="add-to-cart"
@@ -175,19 +200,14 @@
                         data-product-price="{{ product.price|stringformat:".2f" }}"
                         data-product-image="{{ product.get_primary_image|default:'' }}"
                         data-requires-modal="true"
-                        class="bg-gray-50 hover:bg-primary/10 text-primary p-2 rounded-lg transition flex items-center justify-center"
+                        class="btn-icon-primary w-10 h-10"
                         aria-label="Adicionar {{ product.name }} ao carrinho">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                   </svg>
                 </button>
               </div>
             </div>
-            {% if product.get_primary_image %}
-            <div class="w-32 h-32 flex-shrink-0">
-              <img src="{{ product.get_primary_image }}" class="w-full h-full object-cover" alt="{{ product.name }}">
-            </div>
-            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -204,7 +224,7 @@
 
   <div data-modal-overlay class="absolute inset-0"></div>
 
-  <div class="relative bg-white rounded-xl shadow-xl max-w-md w-full mx-4 z-10 max-h-[90vh] flex flex-col">
+  <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 z-10 max-h-[90vh] flex flex-col">
 
     <!-- Header -->
     <div class="flex justify-between items-center p-5 border-b border-gray-100">
@@ -213,7 +233,7 @@
         <p class="text-primary font-semibold text-sm mt-0.5" data-modal-product-price></p>
       </div>
       <button type="button" data-modal-close="add-to-cart"
-              class="text-gray-400 hover:text-gray-600 rounded-full p-1 transition-colors" aria-label="Fechar">
+              class="btn-icon text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5" aria-label="Fechar">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
         </svg>
@@ -235,7 +255,7 @@
           <textarea data-modal-note
                     rows="2"
                     placeholder="Ex: sem cebola, bem passado..."
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition"></textarea>
+                    class="input-field resize-none"></textarea>
         </div>
 
       </div>
@@ -243,11 +263,11 @@
       <!-- Footer fixo -->
       <div class="p-5 border-t border-gray-100 flex gap-3">
         <button type="button" data-modal-close="add-to-cart"
-                class="flex-1 py-2.5 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors text-sm">
+                class="btn-secondary flex-1 py-3 px-4 text-sm">
           Cancelar
         </button>
         <button type="submit"
-                class="flex-1 py-2.5 px-4 bg-primary text-white rounded-lg hover:bg-primary/90 font-medium transition-all shadow-sm hover:shadow-md text-sm">
+                class="btn-primary flex-1 py-3 px-4 text-sm">
           Adicionar
         </button>
       </div>
@@ -262,14 +282,14 @@
 
   <div data-modal-overlay class="absolute inset-0"></div>
 
-  <div class="relative bg-white rounded-xl shadow-xl max-w-md w-full mx-4 z-10 max-h-[90vh] flex flex-col"
+  <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 z-10 max-h-[90vh] flex flex-col"
        id="half-half-modal-content">
 
     <!-- Header -->
     <div class="flex justify-between items-center p-5 border-b border-gray-100">
       <h3 class="text-lg font-bold text-gray-800">Monte sua Pizza Meio a Meio</h3>
       <button type="button" data-modal-close="half-half"
-              class="text-gray-400 hover:text-gray-600 rounded-full p-1 transition-colors" aria-label="Fechar modal">
+              class="btn-icon text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5" aria-label="Fechar modal">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
         </svg>
@@ -298,7 +318,7 @@
       </div>
 
       <!-- Preview visual -->
-      <div class="p-4 bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl border border-primary/20">
+      <div class="p-4 bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl border border-primary/20">
         <div class="text-center mb-3">
           <h4 class="font-semibold text-gray-700">Sua Escolha</h4>
           <p class="text-xs text-gray-500">Metade 1 (fixa) — Metade 2 (selecionável)</p>
@@ -350,7 +370,7 @@
           </label>
           <textarea id="notes-half1" rows="2"
             placeholder="Ex: sem cebola, borda recheada..."
-            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition"></textarea>
+            class="input-field resize-none"></textarea>
         </div>
         <div>
           <label class="block text-xs text-gray-500 mb-1">
@@ -358,7 +378,7 @@
           </label>
           <textarea id="notes-half2" rows="2"
             placeholder="Ex: sem cebola, borda recheada..."
-            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition"></textarea>
+            class="input-field resize-none"></textarea>
         </div>
       </div>
 
@@ -367,12 +387,12 @@
     <!-- Footer fixo -->
     <div class="p-5 border-t border-gray-100 flex gap-3">
       <button type="button" data-modal-close="half-half"
-              class="flex-1 py-2.5 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors text-sm">
+              class="btn-secondary flex-1 py-3 px-4 text-sm">
         Cancelar
       </button>
       <button type="button" data-half-half-submit
               disabled
-              class="flex-1 py-2.5 px-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 font-medium transition-all shadow-sm hover:shadow-md text-sm">
+              class="btn-primary flex-1 py-3 px-4 text-sm">
         Adicionar ao Carrinho
       </button>
     </div>
